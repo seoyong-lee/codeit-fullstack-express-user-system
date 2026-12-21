@@ -1,0 +1,25 @@
+### ① 누구나 → 200
+GET http://localhost:3000/
+
+### ② 헤더 없음 → 401 인증이 필요합니다.
+GET http://localhost:3000/posts
+
+### ③ 잘못된 토큰 → 401 유효하지 않은 토큰입니다.
+GET http://localhost:3000/posts
+Authorization: Bearer wrong-token
+
+### ④ 객체의 상속 속성 이름 → 401 유효하지 않은 토큰입니다.
+GET http://localhost:3000/posts
+Authorization: Bearer toString
+
+### ⑤ 일반 사용자 → 200
+GET http://localhost:3000/posts
+Authorization: Bearer token123
+
+### ⑥ 일반 사용자의 통계 요청 → 403
+GET http://localhost:3000/stats
+Authorization: Bearer token123
+
+### ⑦ 관리자 → 200
+GET http://localhost:3000/stats
+Authorization: Bearer admin456

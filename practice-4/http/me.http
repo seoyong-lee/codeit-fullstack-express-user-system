@@ -1,0 +1,3 @@
+### isAuthenticated = false → 401 인증에 실패했습니다.
+### isAuthenticated = true  → 200 { id: 1, username: 'example_user' }
+GET http://localhost:3000/me
