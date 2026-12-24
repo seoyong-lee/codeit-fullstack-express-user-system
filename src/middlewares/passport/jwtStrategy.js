@@ -16,7 +16,7 @@ const cookieExtractor = function (req) {
 
 const refreshTokenOptions = {
   jwtFromRequest: cookieExtractor,
-  secretOrKey: process.env.JWT_SECRET,
+  secretOrKey: process.env.JWT_REFRESH_SECRET,
 };
 
 async function jwtVerify(payload, done) {
