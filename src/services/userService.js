@@ -66,10 +66,13 @@ async function verifyPassword(inputPassword, password) {
 
 function createToken(user, type) {
   const payload = { userId: user.id };
-  const token = jwt.sign(payload, process.env.JWT_SECRET, {
-    expiresIn: type === "refresh" ? "2w" : "1h",
-  });
-  return token;
+  if (type === "refresh") {
+    // 리프레시 토큰은 .env의 JWT_REFRESH_SECRET으로 서명합니다
+    return jwt.sign(payload, process.env.JWT_REFRESH_SECRET, {
+      expiresIn: "2w",
+    });
+  }
+  return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1h" });
 }
 
 // TODO: updateUser 함수를 완성하세요
