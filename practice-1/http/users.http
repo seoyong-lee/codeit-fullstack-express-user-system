@@ -1,16 +1,16 @@
-### ① 전체 목록 → 200
+### ① 전체 목록 → 200 · 3명
 GET http://localhost:3000/users
 
-### ② 특정 나이 이상 → 200 (김철수, 이영희)
+### ② 특정 나이 이상 → 200 · 2명
 GET http://localhost:3000/users?minAge=25
 
 ### ③ 잘못된 minAge → 400
 GET http://localhost:3000/users?minAge=abc
 
-### ④ 특정 사용자 → 200
+### ④ 있는 id → 200 · 이영희
 GET http://localhost:3000/users/2
 
-### ⑤ 없는 사용자 → 404
+### ⑤ 없는 id → 404
 GET http://localhost:3000/users/9
 
 ### ⑥ age 누락 → 400
@@ -25,19 +25,19 @@ Content-Type: application/json
 
 { "name": "최영식", "age": -1 }
 
-### ⑧ 생성 → 201
+### ⑧ 정상 생성 → 201 · id 4
 POST http://localhost:3000/users
 Content-Type: application/json
 
 { "name": "최영식", "age": 30 }
 
-### ⑨ 수정 → 200 (id는 1 그대로)
+### ⑨ 수정 (id는 바뀌지 않아야 함) → 200 · id는 1
 PATCH http://localhost:3000/users/1
 Content-Type: application/json
 
 { "age": 26, "id": 99 }
 
-### ⑩ 없는 사용자 수정 → 404
+### ⑩ 없는 id 수정 → 404
 PATCH http://localhost:3000/users/9
 Content-Type: application/json
 

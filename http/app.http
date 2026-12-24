@@ -1,0 +1,2 @@
+### 서버 실행 확인 → 200
+GET http://localhost:3000

@@ -1,24 +1,24 @@
 import express from 'express';
+import multer from 'multer';
+import upload from './upload.js'; // 업로드 설정 (이름 · 크기 · 형식)
 
 const app = express();
+app.use(express.static('public'));            // index.html
+app.use('/files', express.static('uploads')); // 업로드한 파일
 
-const authentication = (req, res, next) => {
-  const isAuthenticated = false; // 인증 실패 가정 (true로 바꾸면 정상 흐름)
+// 서버 TODO: POST /files 라우트를 완성합니다
+//  1) 라우트 핸들러보다 먼저 upload.single('attachment')를 등록합니다
+//  2) 업로드된 파일이 없으면 400으로 응답합니다 { message: '파일이 없습니다.' }
+//  3) 있으면 { path: `/files/${req.file.filename}` }을 응답합니다
+app.post('/files', (req, res) => {});
 
-  if (!isAuthenticated) {
-    // TODO: 직접 응답하지 말고 에러 핸들러로 넘깁니다
-    res.status(401).json({ message: '인증에 실패했습니다.' });
-    return;
+// 크기 초과(MulterError)와 형식 에러(statusCode 400)는 400
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError || err.statusCode === 400) {
+    return res.status(400).json({ message: err.message });
   }
-
-  req.user = { id: 1, username: 'example_user' };
-  next();
-};
-
-app.get('/me', authentication, (req, res) => {
-  res.json(req.user);
+  console.error(err);
+  res.status(500).json({ message: '서버 에러가 발생했습니다.' });
 });
 
-// TODO: 에러 핸들러를 추가합니다
-
-app.listen(3000, () => console.log('서버가 3000번 포트에서 실행 중입니다.'));
+app.listen(3000, () => console.log('서버 실행 중'));

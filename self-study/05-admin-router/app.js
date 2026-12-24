@@ -8,18 +8,18 @@ const userRouter = express.Router();
 // 라우터 레벨 미들웨어는 라우트보다 위에 둡니다
 userRouter.use((req, res, next) => {
   if (req.headers.authorization !== 's3cret') {
-    return res.status(401).json({ message: '권한이 없습니다.' });
+    return res.status(401).json({ message: '유효한 인증 정보가 필요합니다.' });
   }
   next();
 });
 
 userRouter.route('/')
-  .get((req, res) => res.json({ message: '사용자 목록 보기' }))
-  .post((req, res) => res.json({ message: '사용자 추가하기' }));
+  .get((req, res) => res.json({ message: '사용자 목록 조회' }))
+  .post((req, res) => res.json({ message: '사용자 등록' }));
 
 userRouter.route('/:id')
-  .patch((req, res) => res.json({ message: `사용자 ${req.params.id} 수정하기` }))
-  .delete((req, res) => res.json({ message: `사용자 ${req.params.id} 삭제하기` }));
+  .patch((req, res) => res.json({ message: `사용자 ${req.params.id} 수정` }))
+  .delete((req, res) => res.json({ message: `사용자 ${req.params.id} 삭제` }));
 
 app.use('/users', userRouter);
 

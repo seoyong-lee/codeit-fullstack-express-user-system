@@ -1,41 +1,42 @@
-# 7. Express 핵심 기능 — 수업 실습 파일
+# Express 핵심 기능 · 실습 파일
 
-수업 실습 #1 · #2 · #4 · #6의 시작 코드, 정답 코드, 테스트 요청 파일과 강사 시연 #3 · #5, 자율 실습 풀이입니다. 수업 장표에는 풀이 코드를 싣지 않으므로 풀이는 이 저장소에서 확인합니다.
-모든 코드는 Node.js 22, express 5.3.0, multer 2.5.0, nodemon 3.1.14에서 실행해 확인했습니다. Node.js는 18 이상이 필요하고, 지원 중인 LTS 버전(예: 24)을 권장합니다.
+코드잇 스프린트 풀스택 17기 「Express 핵심 기능」 수업의 실습 파일입니다.
+Express 5.3.0, multer 2.5.0, nodemon 3.1.14 기준입니다.
 
-## 준비 (실습 #0에서 한 번)
+## 준비
 
 ```bash
-mkdir topic-express-essential && cd topic-express-essential
-# 이 폴더의 package.json과 package-lock.json을 복사한 뒤
-npm ci          # lock 파일의 버전 그대로 설치합니다
+npm ci        # package-lock.json에 적힌 버전 그대로 설치
+npm run dev   # src/app.js 실행 → GET http://localhost:3000 이 200이면 준비 완료
 ```
 
-## 실습마다
+Node.js는 지원 중인 LTS 버전을 권장합니다. 요청은 VS Code의 REST Client 확장으로 `.http` 파일에서 보냅니다.
 
-1. `practice-N/start/` 안의 파일을 프로젝트에 같은 경로로 복사합니다. `src/app.js`는 **통째로 교체**합니다.
-2. `practice-N/http/`의 `.http` 파일을 프로젝트의 `http/` 폴더에 복사합니다.
-3. `npm run dev`로 서버를 실행하고 `REQUIREMENTS.md`대로 구현합니다.
-4. 풀이는 `practice-N/solution/`에 있습니다.
+## 폴더 구조
 
-| 실습 | 주제 | 교체할 파일 |
-| --- | --- | --- |
-| #1 | 사용자 API | src/app.js |
-| #2 | 미들웨어 체인 | src/app.js |
-| #4 | 에러 핸들러로 리팩터링 | src/app.js |
-| #6 | 브라우저 이미지 업로드 | src/app.js, src/upload.js, public/index.html (uploads/ 폴더도 만듭니다) |
+```
+src/app.js                 프로젝트 초기 코드
+http/app.http              서버 실행 확인 요청
+practice-N/
+  REQUIREMENTS.md          요구사항과 완료 조건
+  http/*.http              테스트 요청 (실습 #4는 브라우저로 확인)
+  start/                   시작 코드. 이 폴더의 파일을 직접 고칩니다
+  solution/                정답 코드
+self-study/                자율 실습 풀이 (강의 슬라이드 부록 A2~A5)
+```
 
-이전 실습 코드가 필요하면 교체하기 전에 다른 이름으로 복사해 둡니다.
+실습별로 폴더를 분리했으므로 이전 실습에서 작성한 코드를 유지할 수 있습니다.
 
-## 장표와 폴더
+## 실습과 실행 명령
 
-| 장표 | 폴더 |
-| --- | --- |
-| 7~8 수업 실습 #0 | 이 README의 준비 단계 |
-| 16~17 수업 실습 #1 | practice-1 |
-| 24~25 수업 실습 #2 | practice-2 |
-| 28 강사 시연 #3 | demo-3 (start · solution) |
-| 32~33 수업 실습 #4 | practice-4 |
-| 48 강사 시연 #5 | demo-5 (before · after) |
-| 60~61 수업 실습 #6 | practice-6 |
-| 부록 A2·A3 자율 실습 | self-study |
+| 실습 | 내용 | 시작 코드 | 정답 코드 |
+|---|---|---|---|
+| 1 | 사용자 API 구현하기 | `npm run p1` | `npm run p1:solution` |
+| 2 | 인증·인가 미들웨어 구현하기 (3단계) | `npm run p2` | `npm run p2:solution` |
+| 3 | Express 프로젝트 모듈화하기 | `npm run p3` | `npm run p3:solution` |
+| 4 | 이미지 업로드 구현하기 | `npm run p4` | `npm run p4:solution` |
+
+실습 #2는 단계별 체크포인트가 있습니다. `npm run p2:step1`, `npm run p2:step2`로 실행하거나,
+해당 폴더의 `src/app.js`를 `start/src/app.js`에 복사해 다음 단계부터 이어서 합니다.
+
+서버는 모두 3000번 포트를 씁니다. 다른 실습으로 넘어갈 때는 실행 중인 서버를 Ctrl+C로 끄고 새 명령을 실행합니다.

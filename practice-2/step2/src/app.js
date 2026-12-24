@@ -1,0 +1,54 @@
+import express from 'express';
+const app = express();
+
+// 임시 토큰 및 사용자 데이터 (교육용)
+const validTokens = {
+  token123: { username: 'user1', role: 'user' },
+  admin456: { username: 'admin', role: 'admin' },
+};
+const posts = [
+  { id: 1, title: '첫 번째 게시글', author: 'user1' },
+  { id: 2, title: '공지사항', author: 'admin' },
+];
+
+const logger = (req, res, next) => {
+  console.log(`요청 경로: ${req.path}, 시간: ${new Date().toISOString()}`);
+  next();
+};
+
+const authentication = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ message: '인증이 필요합니다.' });
+  }
+  const token = authHeader.split(' ')[1];
+  if (!Object.hasOwn(validTokens, token)) {
+    return res.status(401).json({ message: '유효하지 않은 토큰입니다.' });
+  }
+  req.user = validTokens[token]; // 2단계: 확인한 사용자 정보를 넘깁니다
+  next();
+};
+
+// authentication 다음에 실행됩니다
+const adminOnly = (req, res, next) => {
+  if (req.user.role !== 'admin') { // 2단계: 토큰을 다시 읽지 않습니다
+    return res.status(403).json({ message: '접근 권한이 없습니다.' });
+  }
+  next();
+};
+
+app.use(logger); // 모든 요청에 로깅
+
+app.get('/', (req, res) => {
+  res.json({ message: '환영합니다!' });
+});
+// 인증이 필요한 게시글 목록 조회
+app.get('/posts', authentication, (req, res) => {
+  res.json({ username: req.user.username, data: posts });
+});
+// 관리자만 접근 가능한 통계 정보 조회
+app.get('/stats', authentication, adminOnly, (req, res) => {
+  res.json({ stats: { totalPosts: posts.length } });
+});
+
+app.listen(3000, () => console.log('서버 실행 중'));

@@ -1,4 +1,4 @@
-// 자율 실습 · password 검사 미들웨어 (챕터 2 레슨 4)
+// 자율 실습 · 비밀번호 검증 미들웨어 (챕터 2 레슨 4)
 // PATCH /me?password=... 에서 password가 6자 미만이면 400
 import express from 'express';
 
