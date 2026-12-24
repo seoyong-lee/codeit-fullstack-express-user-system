@@ -36,6 +36,7 @@ userRouter.post("/login", async (req, res, next) => {
       httpOnly: true,
       sameSite: "none",
       secure: true,
+      path: "/token/refresh",
     });
     res.json({ ...user, accessToken });
   } catch (error) {
@@ -68,6 +69,7 @@ userRouter.post(
       const { userId } = req.auth;
       const { newAccessToken, newRefreshToken } =
         await userService.refreshToken(userId, refreshToken);
+      await userService.updateUser(userId, { refreshToken: newRefreshToken });
       res.cookie("refreshToken", newRefreshToken, {
         httpOnly: true,
         sameSite: "none",
