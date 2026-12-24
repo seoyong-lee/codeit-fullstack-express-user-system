@@ -37,6 +37,7 @@ userRouter.post("/login", async (req, res, next) => {
       httpOnly: true,
       sameSite: "none",
       secure: true,
+      path: "/token/refresh",
     });
     res.json({ ...user, accessToken });
   } catch (error) {
@@ -63,6 +64,7 @@ userRouter.post(
 
       const { newAccessToken, newRefreshToken } =
         await userService.refreshToken(id, refreshToken);
+      await userService.updateUser(id, { refreshToken: newRefreshToken });
       res.cookie("refreshToken", newRefreshToken, {
         httpOnly: true,
         sameSite: "none",
@@ -79,17 +81,23 @@ userRouter.post(
 userRouter.get(
   "/auth/google/callback",
   passport.authenticate("google"),
-  (req, res, next) => {
-    const accessToken = userService.createToken(req.user);
-    const refreshToken = userService.createToken(req.user, "refresh");
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      sameSite: "none",
-      secure: true,
-    });
-    return res.json({ accessToken });
-    // 실제 프로젝트에서는 프론트엔드 URL을 사용하여 아래와 같이 route handler로 리다이렉트 처리
-    // res.redirect(`${process.env.FRONTEND_URL}/api/auth/callback?token=${accessToken}`);
+  async (req, res, next) => {
+    try {
+      const accessToken = userService.createToken(req.user);
+      const refreshToken = userService.createToken(req.user, "refresh");
+      await userService.updateUser(req.user.id, { refreshToken });
+      res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        sameSite: "none",
+        secure: true,
+        path: "/token/refresh",
+      });
+      return res.json({ accessToken });
+      // 실제 프로젝트에서는 프론트엔드 URL을 사용하여 아래와 같이 route handler로 리다이렉트 처리
+      // res.redirect(`${process.env.FRONTEND_URL}/api/auth/callback?token=${accessToken}`);
+    } catch (error) {
+      return next(error);
+    }
   },
 );
 

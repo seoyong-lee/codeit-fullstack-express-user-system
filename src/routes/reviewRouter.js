@@ -4,18 +4,22 @@ import reviewService from "../services/reviewService.js";
 import auth from "../middlewares/auth.js";
 const reviewRouter = express.Router();
 
-reviewRouter.post("/", auth.verifyAccessToken, async (req, res, next) => {
-  const { userId } = req.auth;
-  try {
-    const createdReview = await reviewService.create({
-      ...req.body,
-      authorId: userId,
-    });
-    return res.status(201).json(createdReview);
-  } catch (error) {
-    return next(error);
-  }
-});
+reviewRouter.post(
+  "/",
+  passport.authenticate("access-token", { session: false }),
+  async (req, res, next) => {
+    const { id: userId } = req.user;
+    try {
+      const createdReview = await reviewService.create({
+        ...req.body,
+        authorId: userId,
+      });
+      return res.status(201).json(createdReview);
+    } catch (error) {
+      return next(error);
+    }
+  },
+);
 
 reviewRouter.get("/:id", async (req, res, next) => {
   const { id } = req.params;
@@ -52,7 +56,7 @@ reviewRouter.put(
 
 reviewRouter.delete(
   "/:id",
-  auth.verifyAccessToken,
+  passport.authenticate("access-token", { session: false }),
   auth.verifyReviewAuth,
   async (req, res, next) => {
     try {
