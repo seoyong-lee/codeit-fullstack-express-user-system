@@ -3,8 +3,9 @@ import GoogleStrategy from "passport-google-oauth20";
 import userService from "../../services/userService.js";
 
 const googleStrategyOptions = {
-  clientID: process.env.GOOGLE_CLIENT_ID,
-  clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  // .env에 키가 없어도 서버는 실행됩니다 (google 로그인만 동작하지 않음)
+  clientID: process.env.GOOGLE_CLIENT_ID || "not-set",
+  clientSecret: process.env.GOOGLE_CLIENT_SECRET || "not-set",
   callbackURL: "/auth/google/callback",
 };
 

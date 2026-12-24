@@ -3,8 +3,9 @@ import { Strategy as KakaoStrategy } from "passport-kakao";
 import userService from "../../services/userService.js";
 
 const kakaoStrategyOptions = {
-  clientID: process.env.KAKAO_CLIENT_ID,
-  clientSecret: process.env.KAKAO_CLIENT_SECRET,
+  // .env에 키가 없어도 서버는 실행됩니다 (kakao 로그인만 동작하지 않음)
+  clientID: process.env.KAKAO_CLIENT_ID || "not-set",
+  clientSecret: process.env.KAKAO_CLIENT_SECRET || "not-set",
   callbackURL: "/auth/kakao/callback",
 };
 

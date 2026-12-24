@@ -3,8 +3,9 @@ import { Strategy as NaverStrategy } from "passport-naver";
 import userService from "../../services/userService.js";
 
 const naverStrategyOptions = {
-  clientID: process.env.NAVER_CLIENT_ID,
-  clientSecret: process.env.NAVER_CLIENT_SECRET,
+  // .env에 키가 없어도 서버는 실행됩니다 (naver 로그인만 동작하지 않음)
+  clientID: process.env.NAVER_CLIENT_ID || "not-set",
+  clientSecret: process.env.NAVER_CLIENT_SECRET || "not-set",
   callbackURL: "/auth/naver/callback",
 };
 
