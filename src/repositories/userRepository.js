@@ -22,6 +22,8 @@ async function save(user) {
       email: user.email,
       name: user.name,
       password: user.password,
+      provider: user.provider,
+      providerId: user.providerId,
     },
   });
 }
