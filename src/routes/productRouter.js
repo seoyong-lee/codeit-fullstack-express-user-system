@@ -4,7 +4,7 @@ import productService from "../services/productService.js";
 
 const productRouter = express.Router();
 
-productRouter.post("/", auth.verifyAccessToken, async (req, res, next) => {
+productRouter.post("/", auth.verifySessionLogin, async (req, res, next) => {
   const createdProduct = await productService.create(req.body);
   return res.json(createdProduct);
 });
