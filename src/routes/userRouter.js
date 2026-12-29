@@ -1,0 +1,38 @@
+import express from "express";
+import userService from "../services/userService.js";
+
+const userRouter = express.Router();
+
+userRouter.post("/users", async (req, res, next) => {
+  try {
+    const { email, name, password } = req.body;
+    if (!email || !name || !password) {
+      const error = new Error("email, name, password 가 모두 필요합니다.");
+      error.code = 400;
+      throw error;
+    }
+    const user = await userService.createUser({ email, name, password });
+    res.status(201).json(user);
+  } catch (error) {
+    next(error);
+  }
+});
+
+userRouter.post("/login", async (req, res, next) => {
+  const { email, password } = req.body;
+  try {
+    if (!email || !password) {
+      const error = new Error("email, password 가 모두 필요합니다.");
+      error.code = 400;
+      throw error;
+    }
+    const user = await userService.getUser(email, password);
+    res.json(user);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// TODO: 세션 로그인 Endpoint 구현
+
+export default userRouter;
