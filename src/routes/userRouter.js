@@ -1,0 +1,139 @@
+import express from "express";
+import userService from "../services/userService.js";
+import auth from "../middlewares/auth.js";
+import passport from "../config/passport.js";
+
+const userRouter = express.Router();
+
+userRouter.post("/users", async (req, res, next) => {
+  try {
+    const { email, name, password } = req.body;
+    if (!email || !name || !password) {
+      const error = new Error("email, name, password 가 모두 필요합니다.");
+      error.code = 400;
+      throw error;
+    }
+    const user = await userService.createUser({ email, name, password });
+    res.status(201).json(user);
+  } catch (error) {
+    next(error);
+  }
+});
+
+userRouter.post("/login", async (req, res, next) => {
+  const { email, password } = req.body;
+  try {
+    if (!email || !password) {
+      const error = new Error("email, password 가 모두 필요합니다.");
+      error.code = 400;
+      throw error;
+    }
+    const user = await userService.getUser(email, password);
+
+    const accessToken = userService.createToken(user);
+    const refreshToken = userService.createToken(user, "refresh");
+    await userService.updateUser(user.id, { refreshToken });
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      sameSite: "none",
+      secure: true,
+      path: "/token/refresh",
+    });
+    res.json({ ...user, accessToken });
+  } catch (error) {
+    next(error);
+  }
+});
+
+userRouter.post(
+  "/session-login",
+  auth.validateEmailAndPassword,
+  passport.authenticate("local"),
+  (req, res) => {
+    res.json(req.user);
+  },
+);
+
+userRouter.post(
+  "/token/refresh",
+  passport.authenticate("refresh-token", { session: false }),
+  async (req, res, next) => {
+    try {
+      const refreshToken = req.cookies.refreshToken;
+      const { id } = req.user;
+
+      const { newAccessToken, newRefreshToken } =
+        await userService.refreshToken(id, refreshToken);
+      await userService.updateUser(id, { refreshToken: newRefreshToken });
+      res.cookie("refreshToken", newRefreshToken, {
+        httpOnly: true,
+        sameSite: "none",
+        secure: true,
+        path: "/token/refresh",
+      });
+      return res.json({ accessToken: newAccessToken });
+    } catch (error) {
+      return next(error);
+    }
+  },
+);
+
+userRouter.get(
+  "/auth/google/callback",
+  passport.authenticate("google"),
+  async (req, res, next) => {
+    try {
+      const accessToken = userService.createToken(req.user);
+      const refreshToken = userService.createToken(req.user, "refresh");
+      await userService.updateUser(req.user.id, { refreshToken });
+      res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        sameSite: "none",
+        secure: true,
+        path: "/token/refresh",
+      });
+      return res.json({ accessToken });
+    } catch (error) {
+      return next(error);
+    }
+  },
+);
+
+userRouter.get(
+  "/auth/google",
+  passport.authenticate("google", { scope: ["profile", "email"] }),
+);
+
+userRouter.get(
+  "/auth/kakao/callback",
+  passport.authenticate("kakao"),
+  async (req, res, next) => {
+    try {
+      const accessToken = userService.createToken(req.user);
+      const refreshToken = userService.createToken(req.user, "refresh");
+      await userService.updateUser(req.user.id, { refreshToken });
+      res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        sameSite: "none",
+        secure: true,
+        path: "/token/refresh",
+      });
+      return res.json({ accessToken });
+    } catch (error) {
+      return next(error);
+    }
+  },
+);
+
+userRouter.get(
+  "/auth/kakao",
+  passport.authenticate("kakao", {
+    scope: ["profile_nickname", "account_email"],
+  }),
+);
+
+// TODO: GET /auth/naver/callback 엔드포인트 추가.
+
+// TODO: GET /auth/naver 엔드포인트 추가.
+
+export default userRouter;
